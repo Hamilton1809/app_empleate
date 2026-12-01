@@ -71,20 +71,20 @@ object MenuNavegacionHelper {
         if (esEmpresa) {
             tvMenuTitulo?.text = "MENÚ EMPRESA"
 
-            configurarFila(btn1, "Postulaciones / Inicio", android.R.drawable.ic_menu_today) { navegar(EmpresaHomeActivity::class.java) }
-            configurarFila(btn2, "Postulación de Ofertas", android.R.drawable.ic_menu_edit) { navegar(EmpresaPostulacionOfertasActivity::class.java) }
-            configurarFila(btn3, "Registrar Perfil de Empresa", android.R.drawable.ic_menu_save) { navegar(EmpresaRegistroActivity::class.java) }
-            configurarFila(btn4, "Gestión de Finanzas", android.R.drawable.ic_menu_compass) { navegar(EmpresaFinanzasActivity::class.java) }
-            configurarFila(btn5, "Recursos Humanos", android.R.drawable.ic_menu_myplaces) { navegar(EmpresaRecursosHumanosActivity::class.java) }
-            configurarFila(btn6, "Control de Stock", android.R.drawable.ic_menu_agenda) { navegar(EmpresaControlStockActivity::class.java) }
-            configurarFila(btn7, "Cambiar Contraseña", android.R.drawable.ic_lock_lock) { navegar(EmpresaCambiarPasswordActivity::class.java) }
-            configurarFila(btn8, "Feedback y Comentarios", android.R.drawable.ic_menu_send) { navegar(EmpresaFeedbackActivity::class.java) }
+            configurarFila(btn1, "Mis Vacantes / Postulaciones", android.R.drawable.ic_menu_today) { navegar(EmpresaHomeActivity::class.java) }
+            configurarFila(btn2, "Publicar Oferta de Empleo", android.R.drawable.ic_menu_edit) { navegar(EmpresaPostulacionOfertasActivity::class.java) }
+            configurarFila(btn3, "Perfil de Empresa", android.R.drawable.ic_menu_myplaces) { navegar(EmpresaRegistroActivity::class.java) }
+            configurarFila(btn4, "Cambiar Contraseña", android.R.drawable.ic_lock_lock) { navegar(EmpresaCambiarPasswordActivity::class.java) }
+            configurarFila(btn5, "Feedback y Comentarios", android.R.drawable.ic_menu_send) { navegar(EmpresaFeedbackActivity::class.java) }
+            configurarFila(btn6, "", 0, false) {}
+            configurarFila(btn7, "", 0, false) {}
+            configurarFila(btn8, "", 0, false) {}
 
         } else if (esAdmin) {
             tvMenuTitulo?.text = "MENÚ ADMINISTRATIVO"
 
             configurarFila(btn1, "Gestión de Empresa", android.R.drawable.ic_menu_manage) { navegar(AdminGestionEmpresaActivity::class.java) }
-            configurarFila(btn2, "Gestión de Usuario", android.R.drawable.ic_menu_myplaces) { navegar(AdminGestionUsuarioActivity::class.java) }
+            configurarFila(btn2, "Gestión de Usuarios", android.R.drawable.ic_menu_myplaces) { navegar(AdminUsuariosActivity::class.java) }
             configurarFila(btn3, "Crear Categorías", android.R.drawable.ic_menu_add) { navegar(AdminCrearCategoriasActivity::class.java) }
             configurarFila(btn4, "Estrategia de Preparación", android.R.drawable.ic_menu_agenda) { navegar(AdminEstrategiaActivity::class.java) }
             configurarFila(btn5, "Cambiar Contraseña", android.R.drawable.ic_lock_lock) { navegar(AdminCambiarPasswordActivity::class.java) }
@@ -113,7 +113,7 @@ object MenuNavegacionHelper {
             dialog.dismiss()
             FirebaseAuth.getInstance().signOut()
             Toast.makeText(activity, "Sesión cerrada correctamente", Toast.LENGTH_SHORT).show()
-            val intent = Intent(activity, RolesActivity::class.java)
+            val intent = Intent(activity, LoginActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             activity.startActivity(intent)
             activity.finish()

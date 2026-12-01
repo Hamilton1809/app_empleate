@@ -195,7 +195,19 @@
                 android:padding="13dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_google"
-                android:contentDescription="Continuar con Google" />
+                android:contentDescription="Continuar con Google"
+                android:layout_marginEnd="16dp" />
+
+            <!-- Botón Facebook -->
+            <ImageButton
+                android:id="@+id/btnFacebookEmpresa"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_social_btn"
+                android:padding="13dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_facebook"
+                android:contentDescription="Continuar con Facebook" />
 
         </LinearLayout>
 

@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "271129680969",
-    "project_id": "appempleate-3a627",
-    "storage_bucket": "appempleate-3a627.firebasestorage.app"
+    "project_number": "754966172471",
+    "project_id": "empleate-d92c9",
+    "storage_bucket": "empleate-d92c9.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:271129680969:android:20142d671579b4ba357398",
+        "mobilesdk_app_id": "1:754966172471:android:0b7cf73f2ccf800faec0b2",
         "android_client_info": {
           "package_name": "com.example.app_empleate"
         }
       },
       "oauth_client": [
         {
-          "client_id": "271129680969-1ifgfkg82er4scsm5dumf2bqt2gf3127.apps.googleusercontent.com",
+          "client_id": "754966172471-a4lae8kroeoh6pep4dk1tvtsfhf9d7mg.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.app_empleate",
-            "certificate_hash": "e2aa5c98033d2b4b33b483621618a018b37b2a99"
+            "certificate_hash": "e2aa5c98033d284833b4b3621618a018b3782a99"
           }
         },
         {
-          "client_id": "271129680969-k78gnbhdd662ppdou8vqhf50sd2hr7or.apps.googleusercontent.com",
+          "client_id": "754966172471-q86pd3dhh1j0hf9ulb9t6cm0352pivr1.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAbpNCJ67Q0Lo2Df8WgZ_FHKfrxt_8f_fQ"
+          "current_key": "AIzaSyDzjuvWBLslZDTyejOtxzvzVkTENSIQXX4"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "271129680969-k78gnbhdd662ppdou8vqhf50sd2hr7or.apps.googleusercontent.com",
+              "client_id": "754966172471-q86pd3dhh1j0hf9ulb9t6cm0352pivr1.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

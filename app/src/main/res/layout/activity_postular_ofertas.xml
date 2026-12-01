@@ -82,6 +82,15 @@
           android:background="#94A3B8"
           android:layout_marginBottom="20dp" />
 
+      <!-- Indicador de Carga ProgressBar -->
+      <ProgressBar
+          android:id="@+id/pbCargandoOfertas"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_gravity="center_horizontal"
+          android:layout_marginBottom="16dp"
+          android:indeterminateTint="#1E3A8A" />
+
       <!-- Mensaje cuando una búsqueda no tiene coincidencias -->
       <LinearLayout
           android:id="@+id/layoutSinResultados"
@@ -111,6 +120,13 @@
             app:backgroundTint="#1E3A8A"
             app:cornerRadius="22dp" />
       </LinearLayout>
+
+      <!-- Contenedor Dinámico para Vacantes de Firestore -->
+      <LinearLayout
+          android:id="@+id/containerVacantesDinamicas"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="vertical" />
 
       <!-- OFERTA 1: AUXILIAR ADMINISTRATIVO -->
       <com.google.android.material.card.MaterialCardView
