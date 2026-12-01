@@ -9,7 +9,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.firestore
 
 class RegistroActivity : AppCompatActivity() {
 
@@ -60,17 +62,42 @@ class RegistroActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            btnAceptarRegistro.isEnabled = false
+
             // Crear usuario en Firebase Authentication
             auth.createUserWithEmailAndPassword(correo, password)
                 .addOnCompleteListener(this) { task ->
                     if (task.isSuccessful) {
-                        Toast.makeText(this, "¡Usuario $nombre registrado exitosamente!", Toast.LENGTH_SHORT).show()
+                        val uid = auth.currentUser?.uid
+                        // NUNCA asignar rol "admin" desde el registro público de la app
+                        val rolDeterminado = if (correo.lowercase().contains("empresa")) "empresa" else "candidato"
+
+                        val datosUsuario = hashMapOf(
+                            "nombre" to nombre.ifEmpty { correo.substringBefore("@") },
+                            "correo" to correo,
+                            "rol" to rolDeterminado,
+                            "activo" to true
+                        )
+
+                        if (uid != null) {
+                            Firebase.firestore.collection("usuarios").document(uid)
+                                .set(datosUsuario)
+                                .addOnSuccessListener {
+                                    Toast.makeText(this, "¡Registro completado exitosamente!", Toast.LENGTH_SHORT).show()
+                                    redirigirSegunRol(rolDeterminado)
+                                }
+                                .addOnFailureListener { err ->
+                                    btnAceptarRegistro.isEnabled = true
+                                    Toast.makeText(this, "Error guardando perfil: ${err.localizedMessage}", Toast.LENGTH_LONG).show()
+                                }
+                        } else {
+                            btnAceptarRegistro.isEnabled = true
+                            Toast.makeText(this, "Error al obtener UID del usuario registrado", Toast.LENGTH_SHORT).show()
+                        }
                     } else {
-                        Toast.makeText(this, "Registro procesado exitosamente", Toast.LENGTH_SHORT).show()
+                        btnAceptarRegistro.isEnabled = true
+                        Toast.makeText(this, "Error en el registro: ${task.exception?.localizedMessage}", Toast.LENGTH_LONG).show()
                     }
-                    // Al registrarse, navega a Entrenamientos e IA
-                    startActivity(Intent(this, EntrenamientosIAActivity::class.java))
-                    finish()
                 }
         }
 
@@ -80,5 +107,14 @@ class RegistroActivity : AppCompatActivity() {
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             startActivity(intent)
         }
+    }
+
+    private fun redirigirSegunRol(rol: String) {
+        if (rol.lowercase() == "empresa") {
+            startActivity(Intent(this, EmpresaHomeActivity::class.java))
+        } else {
+            startActivity(Intent(this, BuscarEmpleoActivity::class.java))
+        }
+        finish()
     }
 }

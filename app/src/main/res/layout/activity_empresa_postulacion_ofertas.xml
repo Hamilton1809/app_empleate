@@ -81,35 +81,45 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="POSTULACION DE OFERTAS"
+                android:text="PUBLICAR OFERTA DE EMPLEO"
                 android:textColor="#1E3A8A"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:layout_marginBottom="24dp" />
 
-            <!-- Input / Botón Búsqueda -->
+            <!-- Cargo de la vacante -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="CARGO DE LA VACANTE"
+                android:textColor="#1E3A8A"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
             <EditText
                 android:id="@+id/etBuscarPostulaciones"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="20dp"
                 android:background="@drawable/bg_input"
-                android:drawableEnd="@android:drawable/ic_menu_search"
+                android:drawableStart="@android:drawable/ic_menu_edit"
+                android:drawablePadding="10dp"
                 android:drawableTint="#1E3A8A"
-                android:hint="BUSCAR POSTULACIONES DE OFERTA"
-                android:inputType="text"
+                android:hint="Ej: Desarrollador Android / Auxiliar"
+                android:inputType="textPersonName"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:textColor="#1E293B"
                 android:textColorHint="#64748B"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <!-- Categorías -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="CATEGORÍAS"
+                android:text="CATEGORÍA"
                 android:textColor="#1E3A8A"
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -119,16 +129,70 @@
                 android:id="@+id/spCategorias"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="20dp"
                 android:background="@drawable/bg_input"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp" />
+
+            <!-- Empresa -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="NOMBRE DE LA EMPRESA"
+                android:textColor="#1E3A8A"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/etNombreEmpresa"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/bg_input"
+                android:drawableStart="@android:drawable/ic_menu_myplaces"
+                android:drawablePadding="10dp"
+                android:drawableTint="#1E3A8A"
+                android:hint="Ej: Soluciones S.A."
+                android:inputType="text"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="#1E293B"
+                android:textColorHint="#64748B"
+                android:textSize="14sp" />
+
+            <!-- Salario -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SALARIO OFERTADO (COP)"
+                android:textColor="#1E3A8A"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/etSalarioEmpresa"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/bg_input"
+                android:drawableStart="@android:drawable/ic_menu_compass"
+                android:drawablePadding="10dp"
+                android:drawableTint="#1E3A8A"
+                android:hint="Ej: 2500000"
+                android:inputType="numberDecimal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="#1E293B"
+                android:textColorHint="#64748B"
+                android:textSize="14sp" />
 
             <!-- Requisitos -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="REQUISITOS"
+                android:text="REQUISITOS / DESCRIPCIÓN"
                 android:textColor="#1E3A8A"
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -141,7 +205,7 @@
                 android:layout_marginBottom="24dp"
                 android:background="@drawable/bg_input"
                 android:gravity="top|start"
-                android:hint="Describa los requisitos de la vacante..."
+                android:hint="Describa las funciones y requisitos..."
                 android:inputType="textMultiLine"
                 android:padding="14dp"
                 android:textColor="#1E293B"
@@ -152,7 +216,7 @@
                 android:id="@+id/btnPublicarOferta"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:text="PUBLICAR OFERTA DE EMPLEO"
+                android:text="PUBLICAR OFERTA EN FIRESTORE"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold"
