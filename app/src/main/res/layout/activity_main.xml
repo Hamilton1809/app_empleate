@@ -49,15 +49,15 @@
             android:scaleType="centerCrop"
             android:scaleX="1.65"
             android:scaleY="1.65"
-            android:src="@drawable/logo_empleate" />
+            android:src="@drawable/logoempleate" />
 
     </androidx.cardview.widget.CardView>
 
     <!-- Botón Material Moderno -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnIngresar"
-        android:layout_width="0dp"
-        android:layout_height="60dp"
+        android:layout_width="200dp"
+        android:layout_height="50dp"
         android:layout_marginBottom="24dp"
         android:text="INGRESAR AHORA"
         android:textColor="#FFFFFF"
