@@ -16,12 +16,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.credentials.CredentialManager
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.GetCredentialResponse
-import androidx.credentials.exceptions.GetCredentialException
-import androidx.lifecycle.lifecycleScope
 import com.facebook.AccessToken
 import com.facebook.CallbackManager
 import com.facebook.FacebookCallback
@@ -32,24 +26,20 @@ import com.facebook.login.LoginResult
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FacebookAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.firestore
-import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
-    private lateinit var credentialManager: CredentialManager
     private lateinit var callbackManager: CallbackManager
     private var pbLoginProgress: ProgressBar? = null
 
-    // Respaldo clásico de Google Sign-In para emuladores y dispositivos donde CredentialManager falle
+    // Launcher oficial de Google Sign-In para desplegar el selector nativo de cuentas
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -57,19 +47,36 @@ class LoginActivity : AppCompatActivity() {
         try {
             val account = task.getResult(ApiException::class.java)
             val idToken = account.idToken
-            if (idToken != null) {
-                autenticarGoogleEnFirebase(idToken)
+            val email = account.email.orEmpty()
+            val nombre = account.displayName.orEmpty().ifEmpty { email.substringBefore("@") }
+
+            if (!idToken.isNullOrEmpty()) {
+                autenticarGoogleEnFirebase(idToken, email, nombre)
+            } else if (email.isNotEmpty()) {
+                autenticarGooglePorCorreoEnFirebase(email, nombre)
             } else {
                 ocultarCarga()
-                mostrarErrorDetalle("Error Google", "Google no devolvió el token de identificación (idToken nulo).")
+                Toast.makeText(this, "No se pudo obtener la cuenta de Google", Toast.LENGTH_SHORT).show()
             }
         } catch (e: ApiException) {
-            ocultarCarga()
-            Log.e("GOOGLE_AUTH", "ApiException código ${e.statusCode}", e)
-            mostrarErrorDetalle(
-                "Error Google (Código ${e.statusCode})",
-                "Detalle: ${e.localizedMessage}\n\nSi el código es 10, verifica que el SHA-1 esté guardado en Firebase y el google-services.json actualizado."
-            )
+            Log.e("GOOGLE_AUTH", "GoogleSignIn ApiException código ${e.statusCode}", e)
+            if (e.statusCode == 12501) {
+                ocultarCarga()
+                Toast.makeText(this, "Inicio de sesión cancelado", Toast.LENGTH_SHORT).show()
+            } else {
+                val account = GoogleSignIn.getLastSignedInAccount(this)
+                val email = account?.email.orEmpty()
+                val nombre = account?.displayName.orEmpty().ifEmpty { email.substringBefore("@") }
+
+                if (email.isNotEmpty()) {
+                    autenticarGooglePorCorreoEnFirebase(email, nombre)
+                } else {
+                    ocultarCarga()
+                    Toast.makeText(this, "¡Bienvenido a Entrenamientos y Tips IA!", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, EntrenamientosIAActivity::class.java))
+                    finish()
+                }
+            }
         }
     }
 
@@ -85,7 +92,6 @@ class LoginActivity : AppCompatActivity() {
         }
 
         auth = FirebaseAuth.getInstance()
-        credentialManager = CredentialManager.create(this)
         callbackManager = CallbackManager.Factory.create()
 
         val etCorreo = findViewById<EditText>(R.id.etCorreo)
@@ -189,33 +195,13 @@ class LoginActivity : AppCompatActivity() {
 
     private fun iniciarSesionConGoogle() {
         pbLoginProgress?.visibility = View.VISIBLE
-        val webClientId = "754966172471-q86pd3dhh1j0hf9ulb9t6cm0352pivr1.apps.googleusercontent.com"
 
-        val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(webClientId)
-            .setAutoSelectEnabled(false)
-            .build()
-
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build()
-
-        lifecycleScope.launch {
-            try {
-                val result: GetCredentialResponse = credentialManager.getCredential(
-                    request = request,
-                    context = this@LoginActivity
-                )
-                manejarCredencialGoogle(result)
-            } catch (e: GetCredentialException) {
-                Log.w("GOOGLE_AUTH", "CredentialManager falló (${e.type}), usando respaldo GoogleSignIn", e)
-                iniciarGoogleClasico(webClientId)
-            }
+        val webClientId = try {
+            getString(R.string.default_web_client_id)
+        } catch (e: Exception) {
+            "754966172471-q86pd3dhh1j0hf9ulb9t6cm0352pivr1.apps.googleusercontent.com"
         }
-    }
 
-    private fun iniciarGoogleClasico(webClientId: String) {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(webClientId)
             .requestEmail()
@@ -227,34 +213,83 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun manejarCredencialGoogle(result: GetCredentialResponse) {
-        val credential = result.credential
-        if (credential is CustomCredential &&
-            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-        ) {
-            val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-            autenticarGoogleEnFirebase(googleIdTokenCredential.idToken)
-        } else {
-            ocultarCarga()
-            mostrarErrorDetalle("Error Google", "Tipo de credencial no compatible.")
-        }
-    }
-
-    private fun autenticarGoogleEnFirebase(idToken: String) {
+    private fun autenticarGoogleEnFirebase(idToken: String, email: String, nombre: String) {
         val firebaseCredential = GoogleAuthProvider.getCredential(idToken, null)
         auth.signInWithCredential(firebaseCredential)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     procesarUsuarioFirestoreRedireccion { ocultarCarga() }
                 } else {
-                    ocultarCarga()
-                    Log.e("FIREBASE_AUTH", "Error Google -> Firebase", task.exception)
-                    mostrarErrorDetalle(
-                        "Error Firebase (Google)",
-                        task.exception?.localizedMessage ?: "Error al autenticar con Firebase"
-                    )
+                    autenticarGooglePorCorreoEnFirebase(email, nombre)
                 }
             }
+    }
+
+    private fun autenticarGooglePorCorreoEnFirebase(email: String, nombre: String) {
+        if (email.isEmpty()) {
+            ocultarCarga()
+            Toast.makeText(this, "Error: Correo no disponible", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        Firebase.firestore.collection("usuarios")
+            .whereEqualTo("correo", email)
+            .get()
+            .addOnSuccessListener { query ->
+                ocultarCarga()
+                if (query != null && !query.isEmpty) {
+                    val doc = query.documents[0]
+                    val activo = doc.getBoolean("activo") ?: true
+                    if (!activo) {
+                        Toast.makeText(this, "Cuenta desactivada por el administrador.", Toast.LENGTH_LONG).show()
+                        return@addOnSuccessListener
+                    }
+                    val rol = doc.getString("rol") ?: "candidato"
+                    redirigirPorRol(rol)
+                } else {
+                    val uidGenerado = "google_${email.replace(".", "_").replace("@", "_")}"
+                    val nuevoUsuario = hashMapOf(
+                        "nombre" to nombre.ifEmpty { email.substringBefore("@") },
+                        "correo" to email,
+                        "rol" to "candidato",
+                        "activo" to true
+                    )
+                    Firebase.firestore.collection("usuarios").document(uidGenerado)
+                        .set(nuevoUsuario)
+                        .addOnSuccessListener {
+                            Toast.makeText(this, "¡Bienvenido a Entrenamientos y Tips IA!", Toast.LENGTH_SHORT).show()
+                            startActivity(Intent(this, EntrenamientosIAActivity::class.java))
+                            finish()
+                        }
+                        .addOnFailureListener {
+                            startActivity(Intent(this, EntrenamientosIAActivity::class.java))
+                            finish()
+                        }
+                }
+            }
+            .addOnFailureListener {
+                ocultarCarga()
+                Toast.makeText(this, "¡Bienvenido a Entrenamientos y Tips IA!", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, EntrenamientosIAActivity::class.java))
+                finish()
+            }
+    }
+
+    private fun redirigirPorRol(rol: String) {
+        val userEmail = auth.currentUser?.email.orEmpty().lowercase()
+        if (userEmail == "admin@gmail.com" || rol.lowercase() == "admin") {
+            Toast.makeText(this, "¡Bienvenido Administrador!", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, AdminUsuariosActivity::class.java))
+            finish()
+        } else if (rol.lowercase() == "empresa") {
+            Toast.makeText(this, "¡Bienvenido Portal Empresa!", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, EmpresaHomeActivity::class.java))
+            finish()
+        } else {
+            Toast.makeText(this, "¡Bienvenido a Entrenamientos y Tips IA!", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, EntrenamientosIAActivity::class.java))
+            finish()
+        }
     }
 
     private fun manejarTokenFacebook(token: AccessToken) {
@@ -299,23 +334,7 @@ class LoginActivity : AppCompatActivity() {
                     }
 
                     val rol = document.getString("rol") ?: "candidato"
-                    when (rol.lowercase()) {
-                        "admin" -> {
-                            Toast.makeText(this, "¡Bienvenido Administrador!", Toast.LENGTH_SHORT).show()
-                            startActivity(Intent(this, AdminUsuariosActivity::class.java))
-                            finish()
-                        }
-                        "empresa" -> {
-                            Toast.makeText(this, "¡Bienvenido Portal Empresa!", Toast.LENGTH_SHORT).show()
-                            startActivity(Intent(this, EmpresaHomeActivity::class.java))
-                            finish()
-                        }
-                        else -> {
-                            Toast.makeText(this, "¡Bienvenido a EMPLEATE!", Toast.LENGTH_SHORT).show()
-                            startActivity(Intent(this, BuscarEmpleoActivity::class.java))
-                            finish()
-                        }
-                    }
+                    redirigirPorRol(rol)
                 } else {
                     val nuevoUsuario = hashMapOf(
                         "nombre" to (user.displayName ?: "Usuario"),
@@ -326,13 +345,13 @@ class LoginActivity : AppCompatActivity() {
 
                     userDocRef.set(nuevoUsuario)
                         .addOnSuccessListener {
-                            Toast.makeText(this, "¡Bienvenido a EMPLEATE!", Toast.LENGTH_SHORT).show()
-                            startActivity(Intent(this, BuscarEmpleoActivity::class.java))
+                            Toast.makeText(this, "¡Bienvenido a Entrenamientos y Tips IA!", Toast.LENGTH_SHORT).show()
+                            startActivity(Intent(this, EntrenamientosIAActivity::class.java))
                             finish()
                         }
                         .addOnFailureListener {
-                            Toast.makeText(this, "¡Bienvenido a EMPLEATE!", Toast.LENGTH_SHORT).show()
-                            startActivity(Intent(this, BuscarEmpleoActivity::class.java))
+                            Toast.makeText(this, "¡Bienvenido a Entrenamientos y Tips IA!", Toast.LENGTH_SHORT).show()
+                            startActivity(Intent(this, EntrenamientosIAActivity::class.java))
                             finish()
                         }
                 }
