@@ -35,7 +35,7 @@
                 android:scaleType="centerCrop"
                 android:scaleX="1.65"
                 android:scaleY="1.65"
-                android:src="@drawable/logo_empleate" />
+                android:src="@drawable/logoempleate" />
         </androidx.cardview.widget.CardView>
 
         <TextView
