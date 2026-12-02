@@ -58,15 +58,25 @@ class AdminLoginActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            // Validación estricta: Solo permite la cuenta admin@gmail.com con su clave
+            if (correo.lowercase() != "admin@gmail.com" || pass != "admin1809%") {
+                Toast.makeText(
+                    this,
+                    "Acceso denegado: solo la cuenta admin@gmail.com tiene permisos de administración.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@setOnClickListener
+            }
+
             btnIniciarSesionAdmin.isEnabled = false
 
-            // Autenticación estricta con Firebase Auth
+            // Autenticar cuenta de Administrador con Firebase Auth
             auth.signInWithEmailAndPassword(correo, pass)
                 .addOnCompleteListener(this) { task ->
                     if (task.isSuccessful) {
-                        verificarAdminYRedirigir {
-                            btnIniciarSesionAdmin.isEnabled = true
-                        }
+                        Toast.makeText(this, "¡Bienvenido Administrador!", Toast.LENGTH_SHORT).show()
+                        startActivity(Intent(this, AdminUsuariosActivity::class.java))
+                        finish()
                     } else {
                         btnIniciarSesionAdmin.isEnabled = true
                         Toast.makeText(this, "Error de autenticación admin: ${task.exception?.localizedMessage}", Toast.LENGTH_LONG).show()
@@ -75,55 +85,25 @@ class AdminLoginActivity : AppCompatActivity() {
         }
 
         btnGoogleAdmin?.setOnClickListener {
-            Toast.makeText(this, "Iniciando sesión con Google Admin...", Toast.LENGTH_SHORT).show()
-            verificarAdminYRedirigir {}
+            val userEmail = auth.currentUser?.email.orEmpty().lowercase()
+            if (userEmail == "admin@gmail.com") {
+                Toast.makeText(this, "¡Bienvenido Administrador!", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, AdminUsuariosActivity::class.java))
+                finish()
+            } else {
+                Toast.makeText(this, "Acceso denegado: solo la cuenta admin@gmail.com tiene permisos de administración.", Toast.LENGTH_LONG).show()
+            }
         }
 
         btnFacebookAdmin?.setOnClickListener {
-            Toast.makeText(this, "Iniciando sesión con Facebook Admin...", Toast.LENGTH_SHORT).show()
-            verificarAdminYRedirigir {}
-        }
-    }
-
-    private fun verificarAdminYRedirigir(onFailed: () -> Unit) {
-        val uid = auth.currentUser?.uid ?: run {
-            onFailed()
-            Toast.makeText(this, "Error: No se pudo obtener la sesión", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        Firebase.firestore.collection("usuarios").document(uid).get()
-            .addOnSuccessListener { document ->
-                if (document == null || !document.exists()) {
-                    auth.signOut()
-                    onFailed()
-                    Toast.makeText(this, "Usuario sin permisos asignados en la base de datos.", Toast.LENGTH_LONG).show()
-                    return@addOnSuccessListener
-                }
-
-                val activo = document.getBoolean("activo") ?: true
-                if (!activo) {
-                    auth.signOut()
-                    onFailed()
-                    Toast.makeText(this, "Cuenta desactivada por el administrador.", Toast.LENGTH_LONG).show()
-                    return@addOnSuccessListener
-                }
-
-                val rol = document.getString("rol") ?: ""
-                if (rol.lowercase() == "admin") {
-                    Toast.makeText(this, "¡Bienvenido Administrador!", Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, AdminUsuariosActivity::class.java))
-                    finish()
-                } else {
-                    auth.signOut()
-                    onFailed()
-                    Toast.makeText(this, "Acceso denegado: esta cuenta no tiene permisos de administrador.", Toast.LENGTH_LONG).show()
-                }
+            val userEmail = auth.currentUser?.email.orEmpty().lowercase()
+            if (userEmail == "admin@gmail.com") {
+                Toast.makeText(this, "¡Bienvenido Administrador!", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, AdminUsuariosActivity::class.java))
+                finish()
+            } else {
+                Toast.makeText(this, "Acceso denegado: solo la cuenta admin@gmail.com tiene permisos de administración.", Toast.LENGTH_LONG).show()
             }
-            .addOnFailureListener { error ->
-                auth.signOut()
-                onFailed()
-                Toast.makeText(this, "Error al verificar rol: ${error.localizedMessage}", Toast.LENGTH_LONG).show()
-            }
+        }
     }
 }
